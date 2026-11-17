@@ -1,5 +1,7 @@
 #include "dsp/filter/FilterChain.hpp"
+
 #include "dsp/filter/Biquad.hpp"
+
 #include <array>
 #include <cstddef>
 #include <stdexcept>
@@ -33,9 +35,7 @@ double FilterChain::processSample(double sample) {
 
 void FilterChain::process(std::span<const double> input_signal, std::span<double> output_signal) {
     if (input_signal.size() != output_signal.size()) {
-        throw std::invalid_argument(
-            "Input and output spans must have the same size."
-        );
+        throw std::invalid_argument("Input and output spans must have the same size.");
     }
     for (std::size_t i = 0; i < input_signal.size(); i++) {
         output_signal[i] = processSample(input_signal[i]);
@@ -45,4 +45,3 @@ void FilterChain::process(std::span<const double> input_signal, std::span<double
 void FilterChain::setCoefficients(size_t index, std::array<double, 3> b, std::array<double, 3> a) {
     stages_.at(index).setCoefficients(b, a);
 }
-

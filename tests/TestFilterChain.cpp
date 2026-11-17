@@ -1,11 +1,9 @@
-#include <dsp/filter/FilterChain.hpp>
-
 #include <array>
 #include <cmath>
+#include <dsp/filter/FilterChain.hpp>
+#include <gtest/gtest.h>
 #include <stdexcept>
 #include <vector>
-
-#include <gtest/gtest.h>
 
 namespace {
 
@@ -17,7 +15,7 @@ std::vector<double> sine(std::size_t length) {
     return samples;
 }
 
-}  // namespace
+} // namespace
 
 TEST(FilterChain, EmptyChainIsIdentity) {
     const std::vector<double> input = sine(64);
@@ -38,8 +36,8 @@ TEST(FilterChain, EmptyChainIsIdentity) {
 }
 
 TEST(FilterChain, SingleStageMatchesBiquad) {
-    const std::array<double, 3> b{0.5, 0.3, 0.2};
-    const std::array<double, 3> a{1.0, -0.2, 0.1};
+    const std::array<double, 3> b {0.5, 0.3, 0.2};
+    const std::array<double, 3> a {1.0, -0.2, 0.1};
     const std::vector<double> input = sine(256);
 
     std::vector<double> from_biquad(input.size());
@@ -58,10 +56,10 @@ TEST(FilterChain, SingleStageMatchesBiquad) {
 }
 
 TEST(FilterChain, TwoStagesMatchManualCascade) {
-    const std::array<double, 3> b0{0.5, 0.3, 0.2};
-    const std::array<double, 3> a0{1.0, -0.2, 0.1};
-    const std::array<double, 3> b1{0.2, 0.5, 0.3};
-    const std::array<double, 3> a1{1.0, -0.1, 0.2};
+    const std::array<double, 3> b0 {0.5, 0.3, 0.2};
+    const std::array<double, 3> a0 {1.0, -0.2, 0.1};
+    const std::array<double, 3> b1 {0.2, 0.5, 0.3};
+    const std::array<double, 3> a1 {1.0, -0.1, 0.2};
     const std::vector<double> input = sine(256);
 
     std::vector<double> mid(input.size());
@@ -84,8 +82,8 @@ TEST(FilterChain, TwoStagesMatchManualCascade) {
 }
 
 TEST(FilterChain, ResetClearsStateButKeepsStages) {
-    const std::array<double, 3> b{0.5, 0.3, 0.2};
-    const std::array<double, 3> a{1.0, -0.2, 0.1};
+    const std::array<double, 3> b {0.5, 0.3, 0.2};
+    const std::array<double, 3> a {1.0, -0.2, 0.1};
 
     FilterChain chain;
     chain.add(Biquad(b, a));
@@ -105,8 +103,8 @@ TEST(FilterChain, ResetClearsStateButKeepsStages) {
 }
 
 TEST(FilterChain, RejectsMismatchedBlockSizes) {
-    const std::array<double, 3> b{0.5, 0.3, 0.2};
-    const std::array<double, 3> a{1.0, -0.2, 0.1};
+    const std::array<double, 3> b {0.5, 0.3, 0.2};
+    const std::array<double, 3> a {1.0, -0.2, 0.1};
 
     FilterChain chain;
     chain.add(Biquad(b, a));
@@ -134,12 +132,12 @@ TEST(FilterChain, RejectsMismatchedBlockSizes) {
 }
 
 TEST(FilterChain, SetCoefficientsUpdatesOneStage) {
-    const std::array<double, 3> b0{0.5, 0.3, 0.2};
-    const std::array<double, 3> a0{1.0, -0.2, 0.1};
-    const std::array<double, 3> b1{0.2, 0.5, 0.3};
-    const std::array<double, 3> a1{1.0, -0.1, 0.2};
-    const std::array<double, 3> identity_b{1.0, 0.0, 0.0};
-    const std::array<double, 3> identity_a{1.0, 0.0, 0.0};
+    const std::array<double, 3> b0 {0.5, 0.3, 0.2};
+    const std::array<double, 3> a0 {1.0, -0.2, 0.1};
+    const std::array<double, 3> b1 {0.2, 0.5, 0.3};
+    const std::array<double, 3> a1 {1.0, -0.1, 0.2};
+    const std::array<double, 3> identity_b {1.0, 0.0, 0.0};
+    const std::array<double, 3> identity_a {1.0, 0.0, 0.0};
     const std::vector<double> input = sine(128);
 
     FilterChain chain;
@@ -162,12 +160,12 @@ TEST(FilterChain, SetCoefficientsUpdatesOneStage) {
 }
 
 TEST(FilterChain, AddChainAppendsStages) {
-    const std::array<double, 3> b0{0.5, 0.3, 0.2};
-    const std::array<double, 3> a0{1.0, -0.2, 0.1};
-    const std::array<double, 3> b1{0.2, 0.5, 0.3};
-    const std::array<double, 3> a1{1.0, -0.1, 0.2};
-    const std::array<double, 3> b2{0.4, 0.4, 0.2};
-    const std::array<double, 3> a2{1.0, -0.3, 0.05};
+    const std::array<double, 3> b0 {0.5, 0.3, 0.2};
+    const std::array<double, 3> a0 {1.0, -0.2, 0.1};
+    const std::array<double, 3> b1 {0.2, 0.5, 0.3};
+    const std::array<double, 3> a1 {1.0, -0.1, 0.2};
+    const std::array<double, 3> b2 {0.4, 0.4, 0.2};
+    const std::array<double, 3> a2 {1.0, -0.3, 0.05};
     const std::vector<double> input = sine(256);
 
     FilterChain head;
@@ -179,7 +177,7 @@ TEST(FilterChain, AddChainAppendsStages) {
 
     FilterChain combined = head;
     combined.add(tail);
-    combined.add(FilterChain{});
+    combined.add(FilterChain {});
 
     FilterChain manual;
     manual.add(Biquad(b0, a0));

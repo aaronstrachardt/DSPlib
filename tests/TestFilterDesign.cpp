@@ -1,12 +1,10 @@
-#include <dsp/filter/FilterDesign.hpp>
-
 #include <cmath>
+#include <dsp/filter/FilterDesign.hpp>
+#include <gtest/gtest.h>
 #include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <string_view>
-
-#include <gtest/gtest.h>
 
 namespace {
 
@@ -69,8 +67,7 @@ testing::AssertionResult invalidArgument(const char* expected_message, auto&& de
     } catch (const std::invalid_argument& error) {
         if (std::string_view(error.what()) != expected_message) {
             return testing::AssertionFailure()
-                << "message \"" << error.what()
-                << "\", expected \"" << expected_message << "\"";
+                   << "message \"" << error.what() << "\", expected \"" << expected_message << "\"";
         }
         return testing::AssertionSuccess();
     } catch (const std::exception& error) {
@@ -80,7 +77,7 @@ testing::AssertionResult invalidArgument(const char* expected_message, auto&& de
     return testing::AssertionFailure() << "did not throw";
 }
 
-}  // namespace
+} // namespace
 
 TEST(FilterDesign, Lowpass) {
     Biquad dc = filter::lowpass(kSampleRate, kCutoff, kQ);
@@ -199,31 +196,25 @@ TEST(FilterDesign, FirstOrderCoeffsMatchConvenience) {
 
     EXPECT_NEAR(steadyDc(from_coeffs), steadyDc(convenience), kTolerance);
     EXPECT_NEAR(
-        steadySineGain(from_coeffs, kCutoff),
-        steadySineGain(convenience, kCutoff),
-        kTolerance);
+        steadySineGain(from_coeffs, kCutoff), steadySineGain(convenience, kCutoff), kTolerance);
 
     const auto highpass_coeffs = filter::firstOrderHighpassCoeffs(kSampleRate, kCutoff);
     Biquad highpass_from_coeffs(highpass_coeffs.b, highpass_coeffs.a);
     Biquad highpass_convenience = filter::firstOrderHighpass(kSampleRate, kCutoff);
 
     EXPECT_NEAR(steadyDc(highpass_from_coeffs), steadyDc(highpass_convenience), kTolerance);
-    EXPECT_NEAR(
-        steadySineGain(highpass_from_coeffs, kCutoff),
-        steadySineGain(highpass_convenience, kCutoff),
-        kTolerance);
+    EXPECT_NEAR(steadySineGain(highpass_from_coeffs, kCutoff),
+                steadySineGain(highpass_convenience, kCutoff),
+                kTolerance);
 }
 
 TEST(FilterDesign, FirstOrderInvalidParameters) {
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::firstOrderLowpass(0.0, kCutoff);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::firstOrderHighpass(-kSampleRate, kCutoff);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::firstOrderLowpass(kSampleRate, 0.0);
-    }));
+    EXPECT_TRUE(
+        invalidArgument("Invalid sample rate.", [] { filter::firstOrderLowpass(0.0, kCutoff); }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.",
+                                [] { filter::firstOrderHighpass(-kSampleRate, kCutoff); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [] { filter::firstOrderLowpass(kSampleRate, 0.0); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
         filter::firstOrderHighpass(kSampleRate, kSampleRate / 2.0);
     }));
@@ -303,27 +294,20 @@ TEST(FilterDesign, ButterworthOrder3) {
 }
 
 TEST(FilterDesign, ButterworthInvalidOrder) {
-    EXPECT_TRUE(invalidArgument("Invalid order.", [] {
-        filter::butterworthLowpass(kSampleRate, kCutoff, 0);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid order.", [] {
-        filter::butterworthHighpass(kSampleRate, kCutoff, -1);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::butterworthLowpass(0.0, kCutoff, 2);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::butterworthHighpass(kSampleRate, 0.0, 4);
-    }));
+    EXPECT_TRUE(invalidArgument("Invalid order.",
+                                [] { filter::butterworthLowpass(kSampleRate, kCutoff, 0); }));
+    EXPECT_TRUE(invalidArgument("Invalid order.",
+                                [] { filter::butterworthHighpass(kSampleRate, kCutoff, -1); }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.",
+                                [] { filter::butterworthLowpass(0.0, kCutoff, 2); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [] { filter::butterworthHighpass(kSampleRate, 0.0, 4); }));
 }
 
 TEST(FilterDesign, InvalidSampleRate) {
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::lowpass(0.0, kCutoff, kQ);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
-        filter::lowpass(-kSampleRate, kCutoff, kQ);
-    }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] { filter::lowpass(0.0, kCutoff, kQ); }));
+    EXPECT_TRUE(invalidArgument("Invalid sample rate.",
+                                [] { filter::lowpass(-kSampleRate, kCutoff, kQ); }));
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
         filter::lowpass(std::numeric_limits<double>::quiet_NaN(), kCutoff, kQ);
     }));
@@ -335,18 +319,14 @@ TEST(FilterDesign, InvalidSampleRate) {
 TEST(FilterDesign, InvalidCutoff) {
     const double nyquist = kSampleRate / 2.0;
 
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::lowpass(kSampleRate, 0.0, kQ);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
-        filter::lowpass(kSampleRate, -100.0, kQ);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [&] {
-        filter::lowpass(kSampleRate, nyquist, kQ);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [&] {
-        filter::lowpass(kSampleRate, nyquist + 1.0, kQ);
-    }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [] { filter::lowpass(kSampleRate, 0.0, kQ); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [] { filter::lowpass(kSampleRate, -100.0, kQ); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [&] { filter::lowpass(kSampleRate, nyquist, kQ); }));
+    EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.",
+                                [&] { filter::lowpass(kSampleRate, nyquist + 1.0, kQ); }));
     EXPECT_TRUE(invalidArgument("Invalid cutoff frequency.", [] {
         filter::lowpass(kSampleRate, std::numeric_limits<double>::quiet_NaN(), kQ);
     }));
@@ -357,12 +337,10 @@ TEST(FilterDesign, InvalidCutoff) {
 }
 
 TEST(FilterDesign, InvalidQ) {
-    EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::lowpass(kSampleRate, kCutoff, 0.0);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::lowpass(kSampleRate, kCutoff, -1.0);
-    }));
+    EXPECT_TRUE(
+        invalidArgument("Invalid Q value.", [] { filter::lowpass(kSampleRate, kCutoff, 0.0); }));
+    EXPECT_TRUE(
+        invalidArgument("Invalid Q value.", [] { filter::lowpass(kSampleRate, kCutoff, -1.0); }));
     EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
         filter::lowpass(kSampleRate, kCutoff, std::numeric_limits<double>::quiet_NaN());
     }));
@@ -380,15 +358,12 @@ TEST(FilterDesign, InvalidGain) {
     };
 
     for (const double gain : gains) {
-        EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::peaking(kSampleRate, kCutoff, kQ, gain);
-        }));
-        EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::lowshelf(kSampleRate, kCutoff, kQ, gain);
-        }));
-        EXPECT_TRUE(invalidArgument("Invalid dB gain.", [&] {
-            filter::highshelf(kSampleRate, kCutoff, kQ, gain);
-        }));
+        EXPECT_TRUE(invalidArgument("Invalid dB gain.",
+                                    [&] { filter::peaking(kSampleRate, kCutoff, kQ, gain); }));
+        EXPECT_TRUE(invalidArgument("Invalid dB gain.",
+                                    [&] { filter::lowshelf(kSampleRate, kCutoff, kQ, gain); }));
+        EXPECT_TRUE(invalidArgument("Invalid dB gain.",
+                                    [&] { filter::highshelf(kSampleRate, kCutoff, kQ, gain); }));
     }
 
     EXPECT_TRUE(invalidArgument("Invalid sample rate.", [] {
@@ -403,18 +378,15 @@ TEST(FilterDesign, CoeffsMatchConvenienceBiquad) {
 
     EXPECT_NEAR(steadyDc(from_coeffs), steadyDc(convenience), kTolerance);
     EXPECT_NEAR(
-        steadySineGain(from_coeffs, kCutoff),
-        steadySineGain(convenience, kCutoff),
-        kTolerance);
+        steadySineGain(from_coeffs, kCutoff), steadySineGain(convenience, kCutoff), kTolerance);
 
     const auto peaking_coeffs = filter::peakingCoeffs(kSampleRate, kCutoff, kQ, kDbGain);
     Biquad peaking_from_coeffs(peaking_coeffs.b, peaking_coeffs.a);
     Biquad peaking_convenience = filter::peaking(kSampleRate, kCutoff, kQ, kDbGain);
 
-    EXPECT_NEAR(
-        steadySineGain(peaking_from_coeffs, kCutoff),
-        steadySineGain(peaking_convenience, kCutoff),
-        kTolerance);
+    EXPECT_NEAR(steadySineGain(peaking_from_coeffs, kCutoff),
+                steadySineGain(peaking_convenience, kCutoff),
+                kTolerance);
 }
 
 TEST(FilterDesign, EveryDesignRejectsZeroQ) {
@@ -431,18 +403,14 @@ TEST(FilterDesign, EveryDesignRejectsZeroQ) {
 
     for (const auto& design : designs) {
         SCOPED_TRACE(design.name);
-        EXPECT_TRUE(invalidArgument("Invalid Q value.", [&] {
-            design.design(kSampleRate, kCutoff, 0.0);
-        }));
+        EXPECT_TRUE(
+            invalidArgument("Invalid Q value.", [&] { design.design(kSampleRate, kCutoff, 0.0); }));
     }
 
-    EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::peaking(kSampleRate, kCutoff, 0.0, kDbGain);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::lowshelf(kSampleRate, kCutoff, 0.0, kDbGain);
-    }));
-    EXPECT_TRUE(invalidArgument("Invalid Q value.", [] {
-        filter::highshelf(kSampleRate, kCutoff, 0.0, kDbGain);
-    }));
+    EXPECT_TRUE(invalidArgument("Invalid Q value.",
+                                [] { filter::peaking(kSampleRate, kCutoff, 0.0, kDbGain); }));
+    EXPECT_TRUE(invalidArgument("Invalid Q value.",
+                                [] { filter::lowshelf(kSampleRate, kCutoff, 0.0, kDbGain); }));
+    EXPECT_TRUE(invalidArgument("Invalid Q value.",
+                                [] { filter::highshelf(kSampleRate, kCutoff, 0.0, kDbGain); }));
 }
