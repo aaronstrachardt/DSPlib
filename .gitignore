@@ -22,3 +22,6 @@ _deps/
 .idea/
 *.user
 .vscode/
+
+# Doxygen
+docs/doxygen/*

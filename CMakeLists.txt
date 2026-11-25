@@ -8,9 +8,9 @@ project(DSPlib
 )
 # Library
 add_library(DSPlib STATIC
-    src/filter/Biquad.cpp
     src/filter/FilterDesign.cpp
     src/filter/FilterChain.cpp
+    src/eq/ParametricEQ.cpp
 )
 
 # Alias
@@ -50,3 +50,15 @@ set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 add_subdirectory(tests)
+
+find_package(Doxygen OPTIONAL_COMPONENTS dot)
+
+if(DOXYGEN_FOUND)
+    set(DOXYGEN_IN ${CMAKE_CURRENT_SOURCE_DIR}/Doxyfile)
+    add_custom_target(docs
+        COMMAND ${DOXYGEN_EXECUTABLE} ${DOXYGEN_IN}
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        COMMENT "Generiere API-Dokumentation mit Doxygen"
+        VERBATIM
+    )
+endif()
