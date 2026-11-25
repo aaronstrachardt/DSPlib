@@ -6,6 +6,8 @@
 #include <span>
 #include <vector>
 
+/// @note Not relevant for the ParametricEQ right now, but can be used for chaining Biquads (Maybe
+/// removed or updated in a later version)
 class FilterChain {
 public:
     void add(Biquad stage);

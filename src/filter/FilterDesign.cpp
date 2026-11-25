@@ -9,7 +9,6 @@
 #include <stdexcept>
 
 namespace {
-enum class FilterType { Lowpass, Highpass, Bandpass, Notch, Peaking, LowShelf, HighShelf, Allpass };
 
 double calculateAngularFrequency(double sample_rate, double frequency) {
     return 2.0 * std::numbers::pi * frequency / sample_rate;
@@ -59,7 +58,7 @@ void validateParameters(double sample_rate, double cutoff_frequency, int order) 
     }
 }
 
-filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
+filter::BiquadCoefficients calculateCoefficients(filter::FilterType filter_type,
                                                  double sample_rate,
                                                  double cutoff_frequency,
                                                  double q,
@@ -75,7 +74,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
     const double A = std::pow(10, db_gain / 40);
 
     switch (filter_type) {
-    case FilterType::Lowpass:
+    case filter::FilterType::Lowpass:
         coefficients.b[0] = (1 - cos_w0) / 2;
         coefficients.b[1] = 1 - cos_w0;
         coefficients.b[2] = (1 - cos_w0) / 2;
@@ -84,7 +83,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - alpha;
         break;
 
-    case FilterType::Highpass:
+    case filter::FilterType::Highpass:
         coefficients.b[0] = (1 + cos_w0) / 2;
         coefficients.b[1] = -(1 + cos_w0);
         coefficients.b[2] = (1 + cos_w0) / 2;
@@ -93,7 +92,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - alpha;
         break;
 
-    case FilterType::Bandpass:
+    case filter::FilterType::Bandpass:
         coefficients.b[0] = alpha;
         coefficients.b[1] = 0;
         coefficients.b[2] = -alpha;
@@ -102,7 +101,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - alpha;
         break;
 
-    case FilterType::Allpass:
+    case filter::FilterType::Allpass:
         coefficients.b[0] = 1 - alpha;
         coefficients.b[1] = -2 * cos_w0;
         coefficients.b[2] = 1 + alpha;
@@ -111,7 +110,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - alpha;
         break;
 
-    case FilterType::Notch:
+    case filter::FilterType::Notch:
         coefficients.b[0] = 1;
         coefficients.b[1] = -2 * cos_w0;
         coefficients.b[2] = 1;
@@ -120,7 +119,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - alpha;
         break;
 
-    case FilterType::Peaking:
+    case filter::FilterType::Peaking:
         coefficients.b[0] = 1 + alpha * A;
         coefficients.b[1] = -2 * cos_w0;
         coefficients.b[2] = 1 - alpha * A;
@@ -129,7 +128,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = 1 - (alpha / A);
         break;
 
-    case FilterType::LowShelf:
+    case filter::FilterType::LowShelf:
         coefficients.b[0] = A * ((A + 1) - (A - 1) * cos_w0 + 2 * std::sqrt(A) * alpha);
         coefficients.b[1] = 2 * A * ((A - 1) - (A + 1) * cos_w0);
         coefficients.b[2] = A * ((A + 1) - (A - 1) * cos_w0 - 2 * std::sqrt(A) * alpha);
@@ -138,7 +137,7 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
         coefficients.a[2] = (A + 1) + (A - 1) * cos_w0 - 2 * std::sqrt(A) * alpha;
         break;
 
-    case FilterType::HighShelf:
+    case filter::FilterType::HighShelf:
         coefficients.b[0] = A * ((A + 1) + (A - 1) * cos_w0 + 2 * std::sqrt(A) * alpha);
         coefficients.b[1] = -2 * A * ((A - 1) + (A + 1) * cos_w0);
         coefficients.b[2] = A * ((A + 1) + (A - 1) * cos_w0 - 2 * std::sqrt(A) * alpha);
@@ -155,54 +154,6 @@ filter::BiquadCoefficients calculateCoefficients(FilterType filter_type,
     return coefficients;
 }
 } // namespace
-
-filter::BiquadCoefficients
-filter::lowpassCoeffs(double sample_rate, double cutoff_frequency, double q) {
-    validateParameters(sample_rate, cutoff_frequency, q);
-    return calculateCoefficients(FilterType::Lowpass, sample_rate, cutoff_frequency, q);
-}
-
-filter::BiquadCoefficients
-filter::highpassCoeffs(double sample_rate, double cutoff_frequency, double q) {
-    validateParameters(sample_rate, cutoff_frequency, q);
-    return calculateCoefficients(FilterType::Highpass, sample_rate, cutoff_frequency, q);
-}
-
-filter::BiquadCoefficients
-filter::bandpassCoeffs(double sample_rate, double cutoff_frequency, double q) {
-    validateParameters(sample_rate, cutoff_frequency, q);
-    return calculateCoefficients(FilterType::Bandpass, sample_rate, cutoff_frequency, q);
-}
-
-filter::BiquadCoefficients
-filter::allpassCoeffs(double sample_rate, double cutoff_frequency, double q) {
-    validateParameters(sample_rate, cutoff_frequency, q);
-    return calculateCoefficients(FilterType::Allpass, sample_rate, cutoff_frequency, q);
-}
-
-filter::BiquadCoefficients
-filter::notchCoeffs(double sample_rate, double cutoff_frequency, double q) {
-    validateParameters(sample_rate, cutoff_frequency, q);
-    return calculateCoefficients(FilterType::Notch, sample_rate, cutoff_frequency, q);
-}
-
-filter::BiquadCoefficients
-filter::peakingCoeffs(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    validateParameters(sample_rate, cutoff_frequency, q, db_gain);
-    return calculateCoefficients(FilterType::Peaking, sample_rate, cutoff_frequency, q, db_gain);
-}
-
-filter::BiquadCoefficients
-filter::lowshelfCoeffs(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    validateParameters(sample_rate, cutoff_frequency, q, db_gain);
-    return calculateCoefficients(FilterType::LowShelf, sample_rate, cutoff_frequency, q, db_gain);
-}
-
-filter::BiquadCoefficients
-filter::highshelfCoeffs(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    validateParameters(sample_rate, cutoff_frequency, q, db_gain);
-    return calculateCoefficients(FilterType::HighShelf, sample_rate, cutoff_frequency, q, db_gain);
-}
 
 filter::BiquadCoefficients filter::firstOrderLowpassCoeffs(double sample_rate,
                                                            double cutoff_frequency) {
@@ -226,76 +177,51 @@ filter::BiquadCoefficients filter::firstOrderHighpassCoeffs(double sample_rate,
     return coefficients;
 }
 
+namespace {
+
+template <typename AddStage>
+void appendButterworthStages(
+    filter::FilterType type, int order, double sample_rate, double frequency, AddStage add_stage) {
+    if (order % 2 == 1) {
+        add_stage(type == filter::FilterType::Lowpass
+                      ? filter::firstOrderLowpassCoeffs(sample_rate, frequency)
+                      : filter::firstOrderHighpassCoeffs(sample_rate, frequency));
+    }
+
+    const int pairs = order / 2;
+    for (int i = 1; i <= pairs; ++i) {
+        const double stage_q =
+            1.0 / (2.0 * std::sin((2 * i - 1) * std::numbers::pi / (2.0 * order)));
+        add_stage(filter::biquadCoeffs(type, sample_rate, frequency, stage_q));
+    }
+}
+
+} // namespace
+
 FilterChain filter::butterworthLowpass(double sample_rate, double cutoff_frequency, int order) {
     validateParameters(sample_rate, cutoff_frequency, order);
     FilterChain fc {};
-    double Q {};
-
-    if (order % 2 == 1) {
-        fc.add(filter::firstOrderLowpass(sample_rate, cutoff_frequency));
-    }
-    int num_of_pairs = order / 2;
-    for (int i = 1; i <= num_of_pairs; i++) {
-        Q = 1 / (2 * std::sin((2 * i - 1) * std::numbers::pi / (2 * order)));
-        fc.add(filter::lowpass(sample_rate, cutoff_frequency, Q));
-    }
+    appendButterworthStages(FilterType::Lowpass,
+                            order,
+                            sample_rate,
+                            cutoff_frequency,
+                            [&](const BiquadCoefficients& coefficients) {
+                                fc.add(Biquad(coefficients.b, coefficients.a));
+                            });
     return fc;
 }
 
 FilterChain filter::butterworthHighpass(double sample_rate, double cutoff_frequency, int order) {
     validateParameters(sample_rate, cutoff_frequency, order);
     FilterChain fc {};
-    double Q {};
-
-    if (order % 2 == 1) {
-        fc.add(filter::firstOrderHighpass(sample_rate, cutoff_frequency));
-    }
-    int num_of_pairs = order / 2;
-    for (int i = 1; i <= num_of_pairs; i++) {
-        Q = 1 / (2 * std::sin((2 * i - 1) * std::numbers::pi / (2 * order)));
-        fc.add(filter::highpass(sample_rate, cutoff_frequency, Q));
-    }
+    appendButterworthStages(FilterType::Highpass,
+                            order,
+                            sample_rate,
+                            cutoff_frequency,
+                            [&](const BiquadCoefficients& coefficients) {
+                                fc.add(Biquad(coefficients.b, coefficients.a));
+                            });
     return fc;
-}
-
-Biquad filter::lowpass(double sample_rate, double cutoff_frequency, double q) {
-    BiquadCoefficients coefficients = lowpassCoeffs(sample_rate, cutoff_frequency, q);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::highpass(double sample_rate, double cutoff_frequency, double q) {
-    BiquadCoefficients coefficients = highpassCoeffs(sample_rate, cutoff_frequency, q);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::bandpass(double sample_rate, double cutoff_frequency, double q) {
-    BiquadCoefficients coefficients = bandpassCoeffs(sample_rate, cutoff_frequency, q);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::allpass(double sample_rate, double cutoff_frequency, double q) {
-    BiquadCoefficients coefficients = allpassCoeffs(sample_rate, cutoff_frequency, q);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::notch(double sample_rate, double cutoff_frequency, double q) {
-    BiquadCoefficients coefficients = notchCoeffs(sample_rate, cutoff_frequency, q);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::peaking(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    BiquadCoefficients coefficients = peakingCoeffs(sample_rate, cutoff_frequency, q, db_gain);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::lowshelf(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    BiquadCoefficients coefficients = lowshelfCoeffs(sample_rate, cutoff_frequency, q, db_gain);
-    return Biquad(coefficients.b, coefficients.a);
-}
-
-Biquad filter::highshelf(double sample_rate, double cutoff_frequency, double q, double db_gain) {
-    BiquadCoefficients coefficients = highshelfCoeffs(sample_rate, cutoff_frequency, q, db_gain);
-    return Biquad(coefficients.b, coefficients.a);
 }
 
 Biquad filter::firstOrderLowpass(double sample_rate, double cutoff_frequency) {
@@ -306,4 +232,42 @@ Biquad filter::firstOrderLowpass(double sample_rate, double cutoff_frequency) {
 Biquad filter::firstOrderHighpass(double sample_rate, double cutoff_frequency) {
     BiquadCoefficients coefficients = firstOrderHighpassCoeffs(sample_rate, cutoff_frequency);
     return Biquad(coefficients.b, coefficients.a);
+}
+
+filter::BiquadCoefficients filter::biquadCoeffs(
+    FilterType type, double sample_rate, double cutoff_frequency, double q, double db_gain) {
+    validateParameters(sample_rate, cutoff_frequency, q, db_gain);
+    return calculateCoefficients(type, sample_rate, cutoff_frequency, q, db_gain);
+}
+
+Biquad filter::biquad(
+    FilterType type, double sample_rate, double cutoff_frequency, double q, double db_gain) {
+    const BiquadCoefficients coefficients =
+        biquadCoeffs(type, sample_rate, cutoff_frequency, q, db_gain);
+    return Biquad(coefficients.b, coefficients.a);
+}
+
+filter::DesignedBand filter::designBand(
+    FilterType type, int order, double sample_rate, double frequency, double q, double db_gain) {
+    DesignedBand designed {};
+    const int max_order = static_cast<int>(designed.stages.size()) * 2;
+    if (order < 1 || order > max_order) {
+        throw std::invalid_argument("Invalid filter order.");
+    }
+
+    const bool is_cutoff = type == FilterType::Lowpass || type == FilterType::Highpass;
+    if (!is_cutoff) {
+        designed.stages[0] = biquadCoeffs(type, sample_rate, frequency, q, db_gain);
+        designed.stage_count = 1;
+        return designed;
+    }
+
+    int stage = 0;
+    appendButterworthStages(
+        type, order, sample_rate, frequency, [&](const BiquadCoefficients& coefficients) {
+            designed.stages[static_cast<std::size_t>(stage)] = coefficients;
+            ++stage;
+        });
+    designed.stage_count = stage;
+    return designed;
 }

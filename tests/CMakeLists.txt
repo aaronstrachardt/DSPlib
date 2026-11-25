@@ -35,3 +35,15 @@ target_link_libraries(TestFilterChain
 )
 
 gtest_discover_tests(TestFilterChain)
+
+add_executable(TestParametricEQ
+    TestParametricEQ.cpp
+)
+
+target_link_libraries(TestParametricEQ
+    PRIVATE
+        DSP::DSPlib
+        GTest::gtest_main
+)
+
+gtest_discover_tests(TestParametricEQ)

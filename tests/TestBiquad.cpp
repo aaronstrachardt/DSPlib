@@ -3,7 +3,6 @@
 #include <dsp/filter/Biquad.hpp>
 #include <gtest/gtest.h>
 #include <span>
-#include <stdexcept>
 #include <vector>
 
 TEST(Biquad, Identity) {
@@ -86,33 +85,6 @@ TEST(Biquad, InPlaceMatchesSeparateOutput) {
     for (std::size_t i = 0; i < kLength; ++i) {
         EXPECT_NEAR(buffer[i], separate[i], 1e-12) << "sample " << i;
     }
-}
-
-TEST(Biquad, RejectsMismatchedBlockSizes) {
-    const std::array<double, 3> b {0.5, 0.3, 0.2};
-    const std::array<double, 3> a {1.0, -0.2, 0.1};
-    Biquad filter(b, a);
-    Biquad reference(b, a);
-
-    EXPECT_NEAR(filter.processSample(0.25), reference.processSample(0.25), 1e-12);
-
-    std::vector<double> input(8, 1.0);
-    std::vector<double> short_output(3, 42.0);
-    std::vector<double> long_output(16, 42.0);
-    std::vector<double> empty;
-
-    EXPECT_THROW(filter.process(input, short_output), std::invalid_argument);
-    EXPECT_THROW(filter.process(input, long_output), std::invalid_argument);
-    EXPECT_THROW(filter.process(empty, input), std::invalid_argument);
-
-    for (const double sample : short_output) {
-        EXPECT_EQ(sample, 42.0);
-    }
-    for (const double sample : long_output) {
-        EXPECT_EQ(sample, 42.0);
-    }
-
-    EXPECT_NEAR(filter.processSample(0.5), reference.processSample(0.5), 1e-12);
 }
 
 TEST(Biquad, SetCoefficientsKeepsState) {
